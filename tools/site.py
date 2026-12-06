@@ -33,7 +33,11 @@ APP_RELEASE_URL = APP_REPO_URL + '/releases/latest'
 APK_CERT_SHA256 = '296EB0B2F9FD3EEA8D2607F0C0B95DA8210E7540E50008861C3D3AA4DE46D764'
 # the F-Droid flavour for arm64 (33 MB instead of 89 for every CPU): the launcher runs on arm64 only anyway
 OBTAINIUM_APK_URL = 'https://github.com/ImranR98/Obtainium/releases/latest/download/app-arm64-v8a-fdroid-release.apk'
-PRISM_ZIP = 'mc-dras-hu-prism-profile.zip'
+# The launcher profiles, each in a folder of its own: Prism's import suggests the zip's file name as the profile name.
+# The Amethyst profile is an import link (tools/phone-qr.py), its touch layout is here
+PRISM_ZIP = 'profiles/prism/mc-dras-hu.zip'
+AMETHYST_PROFILE = 'profiles/amethyst/'
+LOGO = 'assets/icons/logo.png'
 PACK_REPO_URL = 'https://github.com/andras-tim/mc-dras-modpack'
 # the header's version links
 MINECRAFT_URL = 'https://minecraft.wiki/w/Java_Edition_{}'
@@ -120,16 +124,32 @@ def publish_pack(output, tag):
     archive = subprocess.run(['git', 'archive', tag, '--', *paths], check=True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(os.path.join(output, 'pack'), filter='data')
-    # the launcher's touch layout and the profile icon are not game files: they come with the site's commit, so a
-    # manual run from main publishes them before a release
-    shutil.copy('mc-dras-controls.json', os.path.join(output, 'pack'))
-    os.makedirs(os.path.join(output, 'pack', 'branding'), exist_ok=True)
-    shutil.copy('branding/profile-icon.png', os.path.join(output, 'pack', 'branding'))
+
+
+def publish_assets(output):
+    """The pages' shared files under assets/: the styles, the script, and under icons/ the logo and the app icons."""
+    icons = os.path.join(output, 'assets', 'icons')
+    shutil.copytree('docs/icons', icons, dirs_exist_ok=True)
+    # one logo for the pages and the Amethyst profile; the Prism zip carries its own copy, the server takes it from
+    # the release tag
+    shutil.copy('branding/profile-icon.png', os.path.join(output, LOGO))
+    for name in ('site.css', 'cards.css', 'site.js'):
+        shutil.copy(os.path.join('docs', name), os.path.join(output, 'assets'))
+
+
+def publish_profiles(output):
+    """The launcher profiles' own files under profiles/<launcher>/: not game files, so they come with the site's
+    commit, and a manual run from main publishes them before a release."""
+    amethyst = os.path.join(output, os.path.dirname(AMETHYST_PROFILE))
+    os.makedirs(amethyst, exist_ok=True)
+    shutil.copy('mc-dras-controls.json', amethyst)
+    os.makedirs(os.path.dirname(os.path.join(output, PRISM_ZIP)), exist_ok=True)
+    subprocess.run([sys.executable, '-I', 'tools/prism-profile.py', '-o', os.path.join(output, PRISM_ZIP)], check=True)
 
 
 MODS_TOML = 'docs/mods.toml'
 CONTROLS_TOML = 'docs/controls.toml'
-SPRITE = 'icons/mods.webp'
+SPRITE = 'assets/icons/mods.webp'
 SPRITE_CELL = 64
 SPRITE_COLUMNS = 8
 # a Minecraft version in a jar's name, not the mod's: 1.16 - 1.21, also as mc1.20.1
@@ -192,7 +212,7 @@ def masthead(pack, tag):
                     for name, version, url, icon in parts)
 
     def page(current, root):
-        icon = f'{root}pack/branding/profile-icon.png'
+        icon = f'{root}{LOGO}'
         return (f'<header class="top"><img src="{icon}" alt=""><div class="tt"><h1>MC dras.hu</h1>'
                 f'<p>Családi Minecraft-szerver</p></div><div class="vcol" aria-label="Verziók">{links}</div></header>\n'
                 f'  <div class="sbar"><img src="{icon}" alt="">{menu(current, root)}</div>')
@@ -281,7 +301,7 @@ def trimmed(data, size):
 
 
 def build_sprite(mods, output):
-    """icons/mods.webp: every mod's icon in one image, 64 px cells; returns the CSS of a cell per mod key.
+    """assets/icons/mods.webp: every mod's icon in one image, 64 px cells; returns the CSS of a cell per mod key.
 
     The site crops a cell with background-position in percents, so one image serves every displayed size.
     """
@@ -398,7 +418,7 @@ def controls_page(mods, cells, controls):
     """The panels of docs/control.html: keyboard, gamepad and touch."""
     icon = lambda key: f'<i class="ic" style="{cells[key]}"></i>'
     backdrop = lambda keys: ''.join(icon(k) for k in keys if k in cells)
-    profile_icon = '<img src="../pack/branding/profile-icon.png" alt="">'
+    profile_icon = f'<img src="../{LOGO}" alt="">'
 
     def mod_link(key):
         name = esc(mods[key]['name'])
@@ -505,22 +525,20 @@ def main():
     output, tag = sys.argv[1:3]
     os.makedirs(output, exist_ok=True)
     publish_pack(output, tag)
-    shutil.copytree('docs/icons', os.path.join(output, 'icons'), dirs_exist_ok=True)
-    for name in ('site.css', 'cards.css', 'site.js'):
-        shutil.copy(os.path.join('docs', name), output)
+    publish_assets(output)
     with open(os.path.join(output, 'pack', 'pack.toml'), 'rb') as f:
         header = masthead(tomllib.load(f), tag)
     footer = updated()
     build_pages(output, header, footer)
-    subprocess.run([sys.executable, '-I', 'tools/prism-profile.py', '-o', os.path.join(output, PRISM_ZIP)], check=True)
+    publish_profiles(output)
 
     profile = phone_qr()
     profile_link = profile.import_link()
     prism_zip_url = SITE_URL + PRISM_ZIP
     values = {
         # a launcher's name in the text, with its icon
-        'AMETHYST': '<b class="app"><img src="../icons/amethyst-dras.webp" alt="">Amethyst::Dras</b>',
-        'PRISM': '<b class="app"><img src="../icons/prism-launcher.svg" alt="">Prism Launcher</b>',
+        'AMETHYST': '<b class="app"><img src="../assets/icons/launcher-amethyst.webp" alt="">Amethyst::Dras</b>',
+        'PRISM': '<b class="app"><img src="../assets/icons/launcher-prism.svg" alt="">Prism Launcher</b>',
         'APP_RELEASE_URL': APP_RELEASE_URL,
         'APP_RELEASE_QR': qr_svg(APP_RELEASE_URL),
         'APP_REPO_URL': APP_REPO_URL,

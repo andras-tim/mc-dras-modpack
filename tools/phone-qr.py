@@ -19,8 +19,10 @@ import urllib.request
 
 LATEST_RELEASE = 'https://api.github.com/repos/andras-tim/Amethyst-Android/releases/latest'
 RAW = 'https://raw.githubusercontent.com/andras-tim/mc-dras-modpack/{ref}/'
-# The released pack, published by tools/site.py
+# The released pack, the profile's own files and the site's logo, published by tools/site.py
 RELEASED = 'https://mc.dras.hu/pack/'
+RELEASED_PROFILE = 'https://mc.dras.hu/profiles/amethyst/'
+RELEASED_LOGO = 'https://mc.dras.hu/assets/icons/logo.png'
 PROFILE_NAME = 'MC dras.hu'
 # Java heap of the profile: enough for the pack, safe on the 8 GB phones (tested with 4 GB)
 PROFILE_RAM_MB = 4096
@@ -38,13 +40,18 @@ def latest_apk():
 
 
 def import_link(ref=None):
-    base = RAW.format(ref=ref) if ref else RELEASED
+    if ref:
+        raw = RAW.format(ref=ref)
+        pack, icon, control = raw + 'pack.toml', raw + 'branding/profile-icon.png', raw + 'mc-dras-controls.json'
+    else:
+        pack = RELEASED + 'pack.toml'
+        icon, control = RELEASED_LOGO, RELEASED_PROFILE + 'mc-dras-controls.json'
     query = urllib.parse.urlencode({
-        'url': base + 'pack.toml',
+        'url': pack,
         'name': PROFILE_NAME,
-        'icon': base + 'branding/profile-icon.png',
+        'icon': icon,
         'ram': PROFILE_RAM_MB,
-        'control': base + 'mc-dras-controls.json',
+        'control': control,
     }, safe=':/')  # plain URLs make the QR code smaller
     return 'amethyst://profile/import?' + query
 

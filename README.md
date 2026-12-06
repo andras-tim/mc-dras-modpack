@@ -20,15 +20,18 @@ The server and every client read the same `pack.toml`, so they always run the sa
 | Android | [Amethyst::Dras](https://github.com/andras-tim/Amethyst-Android/tree/dras) (an Amethyst fork with packwiz support): open `amethyst://profile/import?url=<pack.toml URL>`; the pack is synced on every Play. `tools/phone-qr.py` shows a QR code for the APK and one for this link |
 | server | [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server) with `TYPE=FORGE`, the versions of `pack.toml`, and `PACKWIZ_URL=<pack.toml URL>` |
 
-Released pack for the launchers: `https://mc.dras.hu/pack/pack.toml`, published from the latest GitHub release. Next to
-it is `mc-dras-controls.json`, the touch layout of Amethyst::Dras. Its buttons carry icons and show only where they are
+Released pack for the launchers: `https://mc.dras.hu/pack/pack.toml`, published from the latest GitHub release. The
+launcher profiles have their own files under `https://mc.dras.hu/profiles/<launcher>/`: the Prism zip
+(`prism/mc-dras-hu.zip`; Prism suggests the file name as the profile name) and `amethyst/mc-dras-controls.json`, the
+touch layout of Amethyst::Dras. Its buttons carry icons and show only where they are
 of use: none while the game loads, in menus only Menu, View, Mouse, Shift, Use, Pick and the keyboard. A View eye switches
 between the everyday buttons and all of them, and hides them on a long press. A drag that starts on Attack, Use or Jump
 keeps the button down and turns the camera, and the other buttons on that side fade so the finger presses none of them.
 An invisible Map button (`J`) lies over the JourneyMap minimap. The layout sets how each button behaves (the fields are
 in the Amethyst::Dras README); an older launcher ignores what it does not know. It is not a game file, so packwiz
-ignores it; the site publishes it with the profile icon `branding/profile-icon.png`, from the release or, on a manual
-run, from `main`.
+ignores it; the site publishes it from the release or, on a manual run, from `main`. The logo,
+`branding/profile-icon.png`, is published once, as `https://mc.dras.hu/assets/icons/logo.png`, for the pages and the
+Amethyst profile; the site's styles, script and icons are under `assets/` too.
 
 Pack URLs (GitHub raw): `https://raw.githubusercontent.com/andras-tim/mc-dras-modpack/<tag>/pack.toml`. The server
 pins a release tag (`1.20.1-<n>`); clients follow the latest release, published after the server runs it.
@@ -157,7 +160,7 @@ conflicts in the Controls screen.
 | `branding/` | the profile icon |
 | `docs/index.html` | template of the setup site for phones and PCs |
 | `docs/parts/` | step templates of the site (`step-download`, `step-apk`, `step-link`, `step-login`) and the Android install help they share, used as `<x-NAME>` tags in the template |
-| `docs/icons/` | app icons of the site's choices: `obtainium.svg` from [Obtainium](https://github.com/ImranR98/Obtainium) (`assets/graphics/icon.svg`, GPL-3.0; its `viewBox` cropped to the drawing), `amethyst-dras.webp` is the foreground layer of the [Amethyst::Dras](https://github.com/andras-tim/Amethyst-Android) launcher icon (`mipmap-xxhdpi/ic_launcher_foreground.webp`, LGPL-3.0), trimmed and scaled to 96 px, `prism-launcher.svg` from [Prism Launcher](https://github.com/PrismLauncher/PrismLauncher) (`program_info/org.prismlauncher.PrismLauncher.svg`, GPL-3.0) |
+| `docs/icons/` | app icons of the site's choices, published under `assets/icons/`: `obtainium.svg` from [Obtainium](https://github.com/ImranR98/Obtainium) (`assets/graphics/icon.svg`, GPL-3.0; its `viewBox` cropped to the drawing), `launcher-amethyst.webp` is the foreground layer of the [Amethyst::Dras](https://github.com/andras-tim/Amethyst-Android) launcher icon (`mipmap-xxhdpi/ic_launcher_foreground.webp`, LGPL-3.0), trimmed and scaled to 96 px, `launcher-prism.svg` from [Prism Launcher](https://github.com/PrismLauncher/PrismLauncher) (`program_info/org.prismlauncher.PrismLauncher.svg`, GPL-3.0) |
 | `tools/site.py` | builds the site with its QR codes and the Prism zip; CI publishes it on GitHub Pages from `main` |
 | `tools/ctor-graph.py` | lists the Create classes a mod's constructor initializes on its own thread; run it on a new Create addon before adding it (see `config/fml.toml` above) |
 | `tools/` | maintenance scripts |
