@@ -1,0 +1,7 @@
+name = "mc-dras-hu-android"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "20f0ec61367ae1971168136da041c7930389fdf5f4d1ef7d298f45832ef547aa"

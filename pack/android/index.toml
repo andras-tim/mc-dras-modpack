@@ -1,0 +1,5 @@
+hash-format = "sha256"
+
+[[files]]
+file = "config/flywheel-client.toml"
+hash = "9cee3c507f2fda7375074dd9e6405dc7837c908ec3e070b1484008d3c0d1b154"

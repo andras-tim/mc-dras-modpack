@@ -99,6 +99,7 @@ brackets: (common), (client), (android), (pc), see Layout.
 | `options.txt` (client) | view and simulation distance 6, fast graphics, minimal particles, 60 FPS limit; key bindings below | defaults of a new install; the `version:` line keeps Minecraft from dropping the file as broken |
 | `servers.dat` (client) | the server in the multiplayer list, written by `tools/servers-dat.py`; not `preserve`, so a change of the address reaches every install; a player's own entries are lost when it is replaced |
 | `options.txt` (pc) | the client file with view distance 10 (`preserve`) | a PC has the power for it; the whole file, a layer's file replaces the earlier one |
+| `flywheel-client.toml` (android) | `backend = "flywheel:off"`, not `preserve` | under MobileGlues, Flywheel's default draws Create's trains and contraptions as black boxes; off renders them with the vanilla renderer |
 | `paxi/datapacks/mc-dras-fixes/` (common) | disables Ad Astra's 7 Create crushing recipes that collide with `create_ad_astra_compat` and `cp_tweaks` | one recipe per ore |
 
 Key bindings of a new install: every mod keeps its own defaults, as in large packs, except where two bindings share a
@@ -155,7 +156,7 @@ conflicts in the Controls screen.
 | `pack/common/` | what every platform gets: `pack.toml` (name, version, Minecraft and Forge version), `mods/*.pw.toml` (one per mod: download URL, hash, side `both`, `client` or `server`), the shared configs and our datapack |
 | `pack/common/config/paxi/datapacks/mc-dras-fixes/` | our datapack, Paxi loads it into every world: drops Ad Astra's crushing recipes that collide with `create_ad_astra_compat` and `cp_tweaks` |
 | `pack/client/` | what every client gets: client configs, JourneyMap and Controllable defaults, `options.txt`, `servers.dat` |
-| `pack/pc/` | what one platform gets on top of the client layer |
+| `pack/android/`, `pack/pc/` | what one platform gets on top of the client layer |
 | `platforms/<platform>/` | a platform: `platform.toml` (its layers in order, its launcher, the profile values) and its launcher's files: `android/controls.json` (the touch layout), `pc/instance.cfg` (Prism memory, pre-launch command) |
 | `images/` | the logo and the app icons of the site's choices: `obtainium.svg` from [Obtainium](https://github.com/ImranR98/Obtainium) (`assets/graphics/icon.svg`, GPL-3.0; its `viewBox` cropped to the drawing), `launcher-amethyst.webp` is the foreground layer of the [Amethyst::Dras](https://github.com/andras-tim/Amethyst-Android) launcher icon (`mipmap-xxhdpi/ic_launcher_foreground.webp`, LGPL-3.0), trimmed and scaled to 96 px, `launcher-prism.svg` from [Prism Launcher](https://github.com/PrismLauncher/PrismLauncher) (`program_info/org.prismlauncher.PrismLauncher.svg`, GPL-3.0) |
 | `www/` | the site's pages (`install.html`, `contents.html`, `control.html`), their step templates under `parts/` (used as `<x-NAME>` tags), styles, script, and the data of the mods and controls pages |

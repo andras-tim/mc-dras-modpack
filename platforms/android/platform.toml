@@ -1,5 +1,5 @@
 # Android phones with the Amethyst::Dras launcher: tools/phone-qr.py makes the import link from [profile]
-layers = ['common', 'client']
+layers = ['common', 'client', 'android']
 launcher = 'amethyst'
 
 [profile]
