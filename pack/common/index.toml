@@ -10,36 +10,12 @@ hash = "36c1e59d4d1bdfafeff9ddf00ab93c4c076d23169d5c031b8c81199f663d3adf"
 preserve = true
 
 [[files]]
-file = "config/controllable/bindings.properties"
-hash = "c8be5443da41a25f8adf985968bd09b56b988d7cc67d1d45cb9918515361c3e0"
-preserve = true
-
-[[files]]
-file = "config/controllable/key_adapters.properties"
-hash = "e655ecb51d4b588bb0f6a5b57e0e87828500a1753cd00e303678bb1f649d7ce9"
-preserve = true
-
-[[files]]
-file = "config/controllable/radial_menu_items.json"
-hash = "61f0e3e87deaf61b04f66d49fc5244cde6a69d9f5e293172b262de0c37791467"
-preserve = true
-
-[[files]]
 file = "config/create_new_age-common.toml"
 hash = "2261906202fb7669a18bbc9906eb09e4b20255edb068ba54fa39d0ab83d1a88c"
 
 [[files]]
 file = "config/fml.toml"
 hash = "880337fc19424992df23ee27cba7057e01f5cac66b53c19e8920bcdcc1fc8e54"
-
-[[files]]
-file = "config/inventoryhud-client.toml"
-hash = "954ccfa24c3f8506fb0cf462c54fb3ac8a6005621da540666b10834dcf0b3814"
-preserve = true
-
-[[files]]
-file = "config/jei/jei-client.ini"
-hash = "4cae976989e94a3d4c0002c3ac48c00fed81947da9103d85429458478c49383c"
 
 [[files]]
 file = "config/lmft.json"
@@ -84,31 +60,6 @@ hash = "84d78b200f25390c9dbb8ab6ab1b94429b9a3f0ca9fae34dea242a41c9d22052"
 [[files]]
 file = "config/paxi/datapacks/mc-dras-fixes/pack.mcmeta"
 hash = "c97d29120aa84c227e4dd617964dd68b043d8c7834d41d8fc4feee9d1c22c3f8"
-
-[[files]]
-file = "config/statboard-client.toml"
-hash = "f99158439b5f8a86962877f2fa6cea566c1682697316786a697a721f1364b658"
-preserve = true
-
-[[files]]
-file = "journeymap/config/6.0/journeymap.fullmap.config"
-hash = "2278a806ea5368d5744e5544d30383c5310b673e9014302b3f344a124faa10c5"
-preserve = true
-
-[[files]]
-file = "journeymap/config/6.0/journeymap.minimap.config"
-hash = "2260665740764d651656132d77976afe8b9e7903ef1bd578c004534f2b1bfbba"
-preserve = true
-
-[[files]]
-file = "journeymap/config/6.0/journeymap.minimap2.config"
-hash = "962e15cf216bd0fc86cbc01ea7a674c7ad0d87c20946fe2cc213e25d69a438f4"
-preserve = true
-
-[[files]]
-file = "journeymap/config/6.0/journeymap.waypoint.config"
-hash = "d07e9cb954d2dbe7d3c253f52322757defb525c0dced0dc37cae068077e766d5"
-preserve = true
 
 [[files]]
 file = "mods/ad-astra.pw.toml"
@@ -439,12 +390,3 @@ metafile = true
 file = "mods/yungs-api.pw.toml"
 hash = "675b8e04389d46f1d077a6ef662928d46b00144397e7778de537bcb8341bd3eb"
 metafile = true
-
-[[files]]
-file = "options.txt"
-hash = "216652591f10dc3631ae6ea2ce731348418199f2b9218432d26b703fd15160e8"
-preserve = true
-
-[[files]]
-file = "servers.dat"
-hash = "7c39a108d85ef4776614952df05446daa7c61a06ea26e33cf4de8f8edb9e7600"

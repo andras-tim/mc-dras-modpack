@@ -1,0 +1,9 @@
+# PCs (Linux, Windows, Mac, Steam Deck) with Prism Launcher: tools/prism-profile.py makes the instance zip from
+# [profile] and instance.cfg (memory, pre-launch command)
+layers = ['common', 'client', 'pc']
+launcher = 'prism'
+
+[profile]
+name = 'MC dras.hu'
+# Prism's import suggests the zip's file name as the profile name
+zip = 'mc-dras-hu.zip'

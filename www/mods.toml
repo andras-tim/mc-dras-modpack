@@ -76,7 +76,7 @@ mods = ["paxi", "geckolib", "puzzles-lib"]
 
 # desc: what it is for, in Hungarian; url: its page; icon: its logo, the site trims and shrinks it
 # docs: its own documentation (a wiki), only when it has one apart from its page
-# addons: shown under it as a tree; deps: the mods it needs, folded; keys: its rows in docs/controls.toml
+# addons: shown under it as a tree; deps: the mods it needs, folded; keys: its rows in www/controls.toml
 # panel: a tab of the controls page it fills (kontroller), linked with its icon
 # name: overrides the name of the .pw.toml (which often carries a loader or a slogan)
 

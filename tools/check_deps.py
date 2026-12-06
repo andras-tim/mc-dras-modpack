@@ -10,7 +10,7 @@ Mods declare only what they know about: undeclared hard dependencies (like Catac
 server smoke test (tools/smoke-test.sh) and a client start.
 
 Jars are downloaded once, checked against the pack's hash, and kept in ~/.cache/mc-dras/pack-jars.
-Usage (from the pack root): python3 -I tools/check_deps.py
+Usage (in a built pack, e.g. build/pack/pc after tools/build.py): python3 -I ../../../tools/check_deps.py
 """
 import hashlib
 import io

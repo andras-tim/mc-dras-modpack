@@ -1,32 +1,29 @@
 #!/usr/bin/env python3
-"""Show the two QR codes that set up a phone, one after the other (press Enter in between).
+"""The Amethyst::Dras launcher of a platform: its import link, and the two QR codes that set up a phone.
 
 1. The Amethyst::Dras APK of the latest release (its versioned file, looked up on GitHub): scan with the phone's
    camera, download, install.
-2. The import link of this pack: scan after installing; the launcher adds the MC dras.hu profile and asks first.
+2. The import link of the platform's released pack: scan after installing; the launcher adds the profile and asks
+   first.
 
-Neither code holds a secret. Needs `qrencode`.
-Usage: python3 -I tools/phone-qr.py [--ref <git tag or branch of the pack>]   (default: the released pack)
+The profile's values come from platforms/<platform>/platform.toml [profile]; tools/build.py calls publish() for every
+platform whose launcher is amethyst (its --serve prints the link of an unreleased build). Neither code holds a secret.
+Needs `qrencode`.
+Usage (from the repo root): python3 -I tools/phone-qr.py [--platform <name>]   (default: android)
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tomllib
 import urllib.parse
 import urllib.request
 
 LATEST_RELEASE = 'https://api.github.com/repos/andras-tim/Amethyst-Android/releases/latest'
-RAW = 'https://raw.githubusercontent.com/andras-tim/mc-dras-modpack/{ref}/'
-# The released pack, the profile's own files and the site's logo, published by tools/site.py
-RELEASED = 'https://mc.dras.hu/pack/'
-RELEASED_PROFILE = 'https://mc.dras.hu/profiles/amethyst/'
-RELEASED_LOGO = 'https://mc.dras.hu/assets/icons/logo.png'
-PROFILE_NAME = 'MC dras.hu'
-# Java heap of the profile: with 4 GB the game crashed in the GPU driver after 13-21 minutes on an 8 GB phone, with
-# 3 GB it played without a crash (2026-12-06)
-PROFILE_RAM_MB = 3072
+SITE_URL = 'https://mc.dras.hu/'
 
 
 def latest_apk():
@@ -40,21 +37,22 @@ def latest_apk():
     sys.exit(f'No amethyst-dras APK in release {release["tag_name"]}')
 
 
-def import_link(ref=None):
-    if ref:
-        raw = RAW.format(ref=ref)
-        pack, icon, control = raw + 'pack.toml', raw + 'branding/profile-icon.png', raw + 'mc-dras-controls.json'
-    else:
-        pack = RELEASED + 'pack.toml'
-        icon, control = RELEASED_LOGO, RELEASED_PROFILE + 'mc-dras-controls.json'
+def import_link(pack_url, logo_url, control_url, profile):
     query = urllib.parse.urlencode({
-        'url': pack,
-        'name': PROFILE_NAME,
-        'icon': icon,
-        'ram': PROFILE_RAM_MB,
-        'control': control,
+        'url': pack_url,
+        'name': profile['name'],
+        'icon': logo_url,
+        'ram': profile['ram_mb'],
+        'control': control_url,
     }, safe=':/')  # plain URLs make the QR code smaller
     return 'amethyst://profile/import?' + query
+
+
+def publish(source, output, url, pack_url, pack_dir, logo_url, profile):
+    """The platform's launcher files under output (the control layout) and its values for the install page."""
+    os.makedirs(output, exist_ok=True)
+    shutil.copy(os.path.join(source, profile['control']), output)
+    return {'link': import_link(pack_url, logo_url, url + profile['control'], profile), 'ram_mb': profile['ram_mb']}
 
 
 def show(title, text):
@@ -64,15 +62,19 @@ def show(title, text):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--ref', help='pack tag or branch the profile follows (default: the released pack)')
+    parser.add_argument('--platform', default='android', help='platform of platforms/ (default: android)')
     args = parser.parse_args()
     if not shutil.which('qrencode'):
         sys.exit('qrencode is missing (apt / pkg install qrencode)')
+    with open(os.path.join('platforms', args.platform, 'platform.toml'), 'rb') as f:
+        profile = tomllib.load(f)['profile']
+    link = import_link(f'{SITE_URL}pack/{args.platform}/pack.toml', f'{SITE_URL}images/logo.png',
+                       f'{SITE_URL}platforms/{args.platform}/{profile["control"]}', profile)
 
     version, apk_url = latest_apk()
     show(f'1/2  Scan with the camera, download and install the APK ({version})', apk_url)
     input('Enter for the next code...')
-    show('2/2  After installing: scan, open with Amethyst::Dras, confirm "Save"', import_link(args.ref))
+    show('2/2  After installing: scan, open with Amethyst::Dras, confirm "Save"', link)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,7 @@
+name = "mc-dras-hu-client"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "c5ff800755ad4f81dc837f14b99764034c93bd0882655bbde719ed08622dc3b5"

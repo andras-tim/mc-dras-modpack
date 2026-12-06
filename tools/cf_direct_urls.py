@@ -7,9 +7,9 @@ should only fetch plain URLs, so every such metafile is rewritten to the file's 
 author allows third-party downloads and that the CDN file has the hash packwiz recorded. A file whose author forbids
 it stops the run: such a file must be hosted by us instead.
 
-Usage (from the pack root):
-    python3 -I tools/cf_direct_urls.py          rewrite, then run `packwiz refresh`
-    python3 -I tools/cf_direct_urls.py --check  fail if a metafile still uses the CurseForge API
+Usage (in a layer with mods, e.g. pack/common):
+    python3 -I ../../tools/cf_direct_urls.py          rewrite, then run `../../tools/packwiz refresh`
+    python3 -I ../../tools/cf_direct_urls.py --check  fail if a metafile still uses the CurseForge API
 """
 import hashlib
 import re

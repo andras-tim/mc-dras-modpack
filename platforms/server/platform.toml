@@ -1,0 +1,2 @@
+# the dedicated server: the common layer only, packwiz-installer leaves out the client-side mods
+layers = ['common']

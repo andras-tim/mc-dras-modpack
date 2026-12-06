@@ -10,31 +10,29 @@ stored here.
 
 ## Playing
 
-The server and every client read the same `pack.toml`, so they always run the same mods.
+Every platform gets its own pack, built from the same release: the common mods and configs, plus what that platform
+needs (see Layout), so the server and every client run the same mods.
 
-**Phone setup page: <https://mc.dras.hu/>** (the launcher download with an optional Obtainium link for its updates, and the profile link).
+**Setup page: <https://mc.dras.hu/>** (the launcher download with an optional Obtainium link for its updates, the
+profile link, the Prism zip).
 
-| where | how |
-|---|---|
-| PC, Steam Deck | [Prism Launcher](https://prismlauncher.org/) profile with [packwiz-installer](https://github.com/packwiz/packwiz-installer) as its pre-launch command: `"$INST_JAVA" -jar packwiz-installer-bootstrap.jar -g <pack.toml URL>`; it updates the mods on every start |
-| Android | [Amethyst::Dras](https://github.com/andras-tim/Amethyst-Android/tree/dras) (an Amethyst fork with packwiz support): open `amethyst://profile/import?url=<pack.toml URL>`; the pack is synced on every Play. `tools/phone-qr.py` shows a QR code for the APK and one for this link |
-| server | [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server) with `TYPE=FORGE`, the versions of `pack.toml`, and `PACKWIZ_URL=<pack.toml URL>` |
+| platform | launcher | pack |
+|---|---|---|
+| `android` | [Amethyst::Dras](https://github.com/andras-tim/Amethyst-Android/tree/dras) (an Amethyst fork with packwiz support): the profile link `amethyst://profile/import?url=<pack.toml URL>&...` adds the profile, the pack is synced on every Play. `tools/phone-qr.py` shows a QR code for the APK and one for the link | `https://mc.dras.hu/pack/android/pack.toml` |
+| `pc` (PC, Steam Deck) | [Prism Launcher](https://prismlauncher.org/): the zip `https://mc.dras.hu/platforms/pc/mc-dras-hu.zip` sets up the instance, with [packwiz-installer](https://github.com/packwiz/packwiz-installer) as its pre-launch command, which updates the mods on every start | `https://mc.dras.hu/pack/pc/pack.toml` |
+| `server` | [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server) with `TYPE=FORGE`, the versions of `pack.toml`, and `PACKWIZ_URL=<pack.toml URL>` | `https://mc.dras.hu/v/<tag>/pack/server/pack.toml` |
 
-Released pack for the launchers: `https://mc.dras.hu/pack/pack.toml`, published from the latest GitHub release. The
-launcher profiles have their own files under `https://mc.dras.hu/profiles/<launcher>/`: the Prism zip
-(`prism/mc-dras-hu.zip`; Prism suggests the file name as the profile name) and `amethyst/mc-dras-controls.json`, the
-touch layout of Amethyst::Dras. Its buttons carry icons and show only where they are
+The site serves the latest release at its root and every release under `v/<tag>/`: clients follow the latest, the
+server pins a release tag (`1.20.1-<n>`), and clients get a release after the server runs it. The logo is
+`https://mc.dras.hu/images/logo.png` (`v/<tag>/images/logo.png` for the server's list icon).
+
+The touch layout of Amethyst::Dras, `platforms/android/controls.json`, is published next to the zip as
+`https://mc.dras.hu/platforms/android/controls.json`. Its buttons carry icons and show only where they are
 of use: none while the game loads, in menus only Menu, View, Mouse, Shift, Use, Pick and the keyboard. A View eye switches
 between the everyday buttons and all of them, and hides them on a long press. A drag that starts on Attack, Use or Jump
 keeps the button down and turns the camera, and the other buttons on that side fade so the finger presses none of them.
 An invisible Map button (`J`) lies over the JourneyMap minimap. The layout sets how each button behaves (the fields are
-in the Amethyst::Dras README); an older launcher ignores what it does not know. It is not a game file, so packwiz
-ignores it; the site publishes it from the release or, on a manual run, from `main`. The logo,
-`branding/profile-icon.png`, is published once, as `https://mc.dras.hu/assets/icons/logo.png`, for the pages and the
-Amethyst profile; the site's styles, script and icons are under `assets/` too.
-
-Pack URLs (GitHub raw): `https://raw.githubusercontent.com/andras-tim/mc-dras-modpack/<tag>/pack.toml`. The server
-pins a release tag (`1.20.1-<n>`); clients follow the latest release, published after the server runs it.
+in the Amethyst::Dras README); an older launcher ignores what it does not know.
 
 On Android the first start takes three steps, all expected: Play downloads the mods (about 210 MB); the Forge
 installer runs and the app closes without a message (the launcher runs Java in its own process and exits after
@@ -76,30 +74,32 @@ settings.
 
 ## Settings
 
-Only the changed keys are in `config/`; everything else is each mod's default.
+Only the changed keys are in a layer's `config/`; everything else is each mod's default. The layer of a file is in
+brackets: (common), (client), (android), (pc), see Layout.
 
 | file | setting | why |
 |---|---|---|
-| `create_new_age-common.toml` | `maxPathfindingDepth = 32` | as in the reference pack |
-| `alexsmobs.toml` | `transmutingExperienceCost = 25`, `mimicreamRepair = false` | as in the reference pack |
-| `lmft.json` | `disableIngameError = true` | as in the reference pack |
-| `modernfix-mixins.properties` | `dynamic_resources`, `faster_item_rendering` on; branding, the missing-mods warning and `release_protochunks` off | as in the reference pack |
-| `packetfixer.properties` | larger packet sizes, as in the reference pack; `timeout = 15` | see below |
-| `jei/jei-client.ini` | `LowMemorySlowSearchEnabled = true` | saves memory on phones |
-| `fml.toml` | `maxThreads = 1`: Forge builds the mods one at a time; the whole file, as Forge writes it, without `preserve` | Steam 'n' Rails and createprism load Create's registry classes from their own constructor thread, which randomly loses Create items: a crash at startup or a failed join ([Create#8825](https://github.com/Creators-of-Create/Create/issues/8825)). Not `preserve`, so it replaces the file Forge already wrote |
-| `statboard-client.toml` | `guiScale = 1.5` (`preserve`) | the default 2.5 cuts the dashboard off on a phone |
-| `inventoryhud-client.toml` | the inventory panel and the potion list off, the armor panel stays (`preserve`) | |
-| `journeymap/config/6.0/journeymap.waypoint.config` | death waypoints removed when you get back to them, players listed among the waypoints, the icon of a waypoint shown only near the crosshair, like its label (`preserve`) | waypoints in the middle of the screen covered the view |
-| `journeymap/config/6.0/journeymap.fullmap.config` | no grid on the full-screen map (`preserve`) | |
-| `journeymap/config/6.0/journeymap.minimap.config` | minimap preset 1: dimension and game time above the map, location and light level below it (`preserve`) | both presets have two lines above the map, so the map sits at the same place in both, under the touch layout's Map button |
-| `journeymap/config/6.0/journeymap.minimap2.config` | minimap preset 2: square, its map at the place and size of the round preset 1; FPS and game time above it, location and region below it (`preserve`) | an advanced view; both preset files set `active`, JourneyMap reads a missing one as off |
-| `controllable/bindings.properties` | pick block unbound (`preserve`) | D-pad left is free for the map |
-| `controllable/key_adapters.properties` | JourneyMap's map on D-pad left, ClientSort's sort on View, Statboard and Curios for the radial menu (`preserve`) | View does nothing else on a screen; sorting with it needs Controllable::Dras with mouse buttons in its key adapters |
-| `clientsort-server.json` | the server checks every sort and turns sorting off for a container that comes out different; no sorting in the Create and Immersive Engineering toolboxes (`preserve`) | the toolboxes lost or duplicated items with sorting mods; the check is off by default since ClientSort 2.1.5 |
-| `controllable/radial_menu_items.json` | chat, Curios, Statboard, advancements, Controllable settings (`preserve`) | screenshot and fullscreen are no use on a phone |
-| `options.txt` | view and simulation distance 6, fast graphics, minimal particles, 60 FPS limit; key bindings below | defaults of a new install; the `version:` line keeps Minecraft from dropping the file as broken |
-| `servers.dat` | the server in the multiplayer list, written by `tools/servers-dat.py`; not `preserve`, so a change of the address reaches every install; a player's own entries are lost when it is replaced |
-| `paxi/datapacks/mc-dras-fixes/` | disables Ad Astra's 7 Create crushing recipes that collide with `create_ad_astra_compat` and `cp_tweaks` | one recipe per ore |
+| `create_new_age-common.toml` (common) | `maxPathfindingDepth = 32` | as in the reference pack |
+| `alexsmobs.toml` (common) | `transmutingExperienceCost = 25`, `mimicreamRepair = false` | as in the reference pack |
+| `lmft.json` (common) | `disableIngameError = true` | as in the reference pack |
+| `modernfix-mixins.properties` (common) | `dynamic_resources`, `faster_item_rendering` on; branding, the missing-mods warning and `release_protochunks` off | as in the reference pack |
+| `packetfixer.properties` (common) | larger packet sizes, as in the reference pack; `timeout = 15` | see below |
+| `jei/jei-client.ini` (client) | `LowMemorySlowSearchEnabled = true` | saves memory on phones |
+| `fml.toml` (common) | `maxThreads = 1`: Forge builds the mods one at a time; the whole file, as Forge writes it, without `preserve` | Steam 'n' Rails and createprism load Create's registry classes from their own constructor thread, which randomly loses Create items: a crash at startup or a failed join ([Create#8825](https://github.com/Creators-of-Create/Create/issues/8825)). Not `preserve`, so it replaces the file Forge already wrote |
+| `statboard-client.toml` (client) | `guiScale = 1.5` (`preserve`) | the default 2.5 cuts the dashboard off on a phone |
+| `inventoryhud-client.toml` (client) | the inventory panel and the potion list off, the armor panel stays (`preserve`) | |
+| `journeymap/config/6.0/journeymap.waypoint.config` (client) | death waypoints removed when you get back to them, players listed among the waypoints, the icon of a waypoint shown only near the crosshair, like its label (`preserve`) | waypoints in the middle of the screen covered the view |
+| `journeymap/config/6.0/journeymap.fullmap.config` (client) | no grid on the full-screen map (`preserve`) | |
+| `journeymap/config/6.0/journeymap.minimap.config` (client) | minimap preset 1: dimension and game time above the map, location and light level below it (`preserve`) | both presets have two lines above the map, so the map sits at the same place in both, under the touch layout's Map button |
+| `journeymap/config/6.0/journeymap.minimap2.config` (client) | minimap preset 2: square, its map at the place and size of the round preset 1; FPS and game time above it, location and region below it (`preserve`) | an advanced view; both preset files set `active`, JourneyMap reads a missing one as off |
+| `controllable/bindings.properties` (client) | pick block unbound (`preserve`) | D-pad left is free for the map |
+| `controllable/key_adapters.properties` (client) | JourneyMap's map on D-pad left, ClientSort's sort on View, Statboard and Curios for the radial menu (`preserve`) | View does nothing else on a screen; sorting with it needs Controllable::Dras with mouse buttons in its key adapters |
+| `clientsort-server.json` (common) | the server checks every sort and turns sorting off for a container that comes out different; no sorting in the Create and Immersive Engineering toolboxes (`preserve`) | the toolboxes lost or duplicated items with sorting mods; the check is off by default since ClientSort 2.1.5 |
+| `controllable/radial_menu_items.json` (client) | chat, Curios, Statboard, advancements, Controllable settings (`preserve`) | screenshot and fullscreen are no use on a phone |
+| `options.txt` (client) | view and simulation distance 6, fast graphics, minimal particles, 60 FPS limit; key bindings below | defaults of a new install; the `version:` line keeps Minecraft from dropping the file as broken |
+| `servers.dat` (client) | the server in the multiplayer list, written by `tools/servers-dat.py`; not `preserve`, so a change of the address reaches every install; a player's own entries are lost when it is replaced |
+| `options.txt` (pc) | the client file with view distance 10 (`preserve`) | a PC has the power for it; the whole file, a layer's file replaces the earlier one |
+| `paxi/datapacks/mc-dras-fixes/` (common) | disables Ad Astra's 7 Create crushing recipes that collide with `create_ad_astra_compat` and `cp_tweaks` | one recipe per ore |
 
 Key bindings of a new install: every mod keeps its own defaults, as in large packs, except where two bindings share a
 key in the game. Forge fires every binding on a pressed key, so a shared key does two things at once.
@@ -151,19 +151,24 @@ conflicts in the Controls screen.
 
 | path | what |
 |---|---|
-| `pack.toml`, `index.toml` | pack name, version, Minecraft and Forge version; the list of files with their hashes |
-| `mods/*.pw.toml` | one per mod: download URL, hash, side (`both`, `client`, `server`) |
-| `config/` | only the keys we change: the mods add the rest with their defaults, so a mod update keeps its new defaults |
-| `config/paxi/datapacks/mc-dras-fixes/` | our datapack, Paxi loads it into every world: drops Ad Astra's crushing recipes that collide with `create_ad_astra_compat` and `cp_tweaks` |
-| `options.txt` | first-start graphics defaults (`preserve`: never overwrites a player's settings) |
-| `prism/` | settings of a new PC install: `instance.cfg` (memory, pre-launch command), `options.txt` (view distance 10) |
-| `branding/` | the profile icon |
-| `docs/index.html` | template of the setup site for phones and PCs |
-| `docs/parts/` | step templates of the site (`step-download`, `step-apk`, `step-link`, `step-login`) and the Android install help they share, used as `<x-NAME>` tags in the template |
-| `docs/icons/` | app icons of the site's choices, published under `assets/icons/`: `obtainium.svg` from [Obtainium](https://github.com/ImranR98/Obtainium) (`assets/graphics/icon.svg`, GPL-3.0; its `viewBox` cropped to the drawing), `launcher-amethyst.webp` is the foreground layer of the [Amethyst::Dras](https://github.com/andras-tim/Amethyst-Android) launcher icon (`mipmap-xxhdpi/ic_launcher_foreground.webp`, LGPL-3.0), trimmed and scaled to 96 px, `launcher-prism.svg` from [Prism Launcher](https://github.com/PrismLauncher/PrismLauncher) (`program_info/org.prismlauncher.PrismLauncher.svg`, GPL-3.0) |
-| `tools/site.py` | builds the site with its QR codes and the Prism zip; CI publishes it on GitHub Pages from `main` |
-| `tools/ctor-graph.py` | lists the Create classes a mod's constructor initializes on its own thread; run it on a new Create addon before adding it (see `config/fml.toml` above) |
+| `pack/<layer>/` | a layer: a packwiz pack of game files only, the paths as in the game directory; `tools/packwiz` works in it as in any pack |
+| `pack/common/` | what every platform gets: `pack.toml` (name, version, Minecraft and Forge version), `mods/*.pw.toml` (one per mod: download URL, hash, side `both`, `client` or `server`), the shared configs and our datapack |
+| `pack/common/config/paxi/datapacks/mc-dras-fixes/` | our datapack, Paxi loads it into every world: drops Ad Astra's crushing recipes that collide with `create_ad_astra_compat` and `cp_tweaks` |
+| `pack/client/` | what every client gets: client configs, JourneyMap and Controllable defaults, `options.txt`, `servers.dat` |
+| `pack/pc/` | what one platform gets on top of the client layer |
+| `platforms/<platform>/` | a platform: `platform.toml` (its layers in order, its launcher, the profile values) and its launcher's files: `android/controls.json` (the touch layout), `pc/instance.cfg` (Prism memory, pre-launch command) |
+| `images/` | the logo and the app icons of the site's choices: `obtainium.svg` from [Obtainium](https://github.com/ImranR98/Obtainium) (`assets/graphics/icon.svg`, GPL-3.0; its `viewBox` cropped to the drawing), `launcher-amethyst.webp` is the foreground layer of the [Amethyst::Dras](https://github.com/andras-tim/Amethyst-Android) launcher icon (`mipmap-xxhdpi/ic_launcher_foreground.webp`, LGPL-3.0), trimmed and scaled to 96 px, `launcher-prism.svg` from [Prism Launcher](https://github.com/PrismLauncher/PrismLauncher) (`program_info/org.prismlauncher.PrismLauncher.svg`, GPL-3.0) |
+| `www/` | the site's pages (`install.html`, `contents.html`, `control.html`), their step templates under `parts/` (used as `<x-NAME>` tags), styles, script, and the data of the mods and controls pages |
+| `tools/build.py` | builds every platform into `build/`: its pack (the layers in order; a later layer's file replaces the same path whole, with its `preserve` flag), its launcher files, the images. `--serve` serves it on the loopback with the phone's import link, to try an unreleased pack with the debug app through `adb reverse` |
+| `tools/site.py` | builds the site from a release: the build at the root and under `v/<tag>/`, the pages over it; CI publishes it on GitHub Pages |
+| `tools/ctor-graph.py` | lists the Create classes a mod's constructor initializes on its own thread; run it on a new Create addon before adding it (see `fml.toml` above) |
 | `tools/` | maintenance scripts |
+
+A new platform is a folder under `platforms/` with its `platform.toml`, and a layer under `pack/` if it needs files
+of its own; a new launcher also needs its script in `tools/` (see `LAUNCHERS` in `tools/build.py`).
+
+A file changed in a layer needs `tools/packwiz refresh` in that layer; the build stops on a file that differs from its
+layer's `index.toml`. The release version is in `pack/common/pack.toml`.
 
 ## Differences from the reference pack
 

@@ -2,7 +2,7 @@
 # Boots a dedicated server from this pack the way the server role does (itzg with PACKWIZ_URL, so packwiz-installer
 # installs the server side of the pack) and waits for "Done": catches mods that fail to load, e.g. a missing
 # dependency, before a release reaches the players. Client-only failures stay out of its reach.
-# usage: tools/smoke-test.sh   (from the pack root; needs Docker and the internet for the mod downloads)
+# usage: ../../../tools/smoke-test.sh   (in build/pack/server after tools/build.py; needs Docker and the internet for the mod downloads)
 set -eu
 
 # https://github.com/itzg/docker-minecraft-server/releases

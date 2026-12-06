@@ -1,5 +1,5 @@
 # The controls page of the site (mc.dras.hu/control/), read by tools/site.py: the defaults of a new install.
-# A row's id is its address (control/#jei-r); docs/mods.toml points a mod to its rows by these ids.
+# A row's id is its address (control/#jei-r); www/mods.toml points a mod to its rows by these ids.
 # keys: as printed; "2×S" is S pressed twice, the count is printed beside the key
 
 [keyboard]
@@ -219,7 +219,7 @@ rows = [
   { button = "View", action = "A láda vagy a leltár rendezése", where = "a kijelölt hely részét" },
 ]
 
-# mc-dras-controls.json, by when a button shows; label: as in the launcher's button editor (none: no label there either),
+# platforms/android/controls.json, by when a button shows; label: as in the launcher's button editor (none: no label there either),
 # icon: its Material Symbols name, long: what a long press does
 [[touch]]
 title = "Játékban"

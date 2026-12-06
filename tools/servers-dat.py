@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write servers.dat, the multiplayer server list (every pack update replaces it), as Minecraft's uncompressed NBT.
 
-Usage (from the pack root): python3 -I tools/servers-dat.py [address], then tools/packwiz refresh
+Usage (from the repo root): python3 -I tools/servers-dat.py [address], then tools/packwiz refresh in pack/client
 - no address: the live server, what a release must carry (CI regenerates the file and fails on a difference)
 - an address, e.g. 127.0.0.1: a local test only, never committed; run it again without one after the test
 """
@@ -26,7 +26,7 @@ def main():
     address = sys.argv[1] if len(sys.argv) > 1 else SERVER_ADDRESS
     server = string('name', SERVER_NAME) + string('ip', address) + bytes([TAG_END])
     servers = bytes([TAG_LIST]) + name('servers') + bytes([TAG_COMPOUND]) + struct.pack('>i', 1) + server
-    with open('servers.dat', 'wb') as f:
+    with open('pack/client/servers.dat', 'wb') as f:
         f.write(bytes([TAG_COMPOUND]) + name('') + servers + bytes([TAG_END]))
 
 

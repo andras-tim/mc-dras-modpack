@@ -1,0 +1,11 @@
+# Android phones with the Amethyst::Dras launcher: tools/phone-qr.py makes the import link from [profile]
+layers = ['common', 'client']
+launcher = 'amethyst'
+
+[profile]
+name = 'MC dras.hu'
+# Java heap: with 4 GB the game crashed in the GPU driver after 13-21 minutes on an 8 GB phone, with 3 GB it played
+# without a crash (2026-12-06)
+ram_mb = 3072
+# the touch control layout, a file of this folder
+control = 'controls.json'

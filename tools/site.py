@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Build the site: docs/install.html with its links and QR codes, the mods and controls pages, the Prism profile zip
-and the released pack.
+"""Build the site: the pages of www/ (install with its links and QR codes, mods, controls) over the build of a
+release.
 
-A page template uses the parts under docs/parts/ as `<x-NAME attr="...">` tags, see expand_parts().
+The root holds the build of the given release (tools/build.py of that tag: every platform's pack, launcher files and
+the images), and /v/<tag>/ the build of every release made with tools/build.py: the server pins one of those. The
+pages come from the checked-out commit.
 
-The mods and controls pages come from docs/mods.toml and docs/controls.toml, with the mod icons in one image.
+A page template uses the parts under www/parts/ as `<x-NAME attr="...">` tags, see expand_parts().
+
+The mods and controls pages come from www/mods.toml and www/controls.toml, with the mod icons in one image.
 
 CI publishes it on GitHub Pages when a release is published. Needs `qrencode`, Pillow and the network (the icons).
-Usage (from the pack root): python3 -I tools/site.py <output dir> <release tag of the pack>
+Usage (from the repo root): python3 -I tools/site.py <output dir> <release tag, or . for this checkout>
 """
 import datetime
 import hashlib
 import html
-import importlib.util
 import io
 import json
 import os
@@ -21,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import tomllib
 import urllib.parse
@@ -35,11 +39,8 @@ APP_RELEASE_URL = APP_REPO_URL + '/releases/latest'
 APK_CERT_SHA256 = '296EB0B2F9FD3EEA8D2607F0C0B95DA8210E7540E50008861C3D3AA4DE46D764'
 # the F-Droid flavour for arm64 (33 MB instead of 89 for every CPU): the launcher runs on arm64 only anyway
 OBTAINIUM_APK_URL = 'https://github.com/ImranR98/Obtainium/releases/latest/download/app-arm64-v8a-fdroid-release.apk'
-# The launcher profiles, each in a folder of its own: Prism's import suggests the zip's file name as the profile name.
-# The Amethyst profile is an import link (tools/phone-qr.py), its touch layout is here
-PRISM_ZIP = 'profiles/prism/mc-dras-hu.zip'
-AMETHYST_PROFILE = 'profiles/amethyst/'
-LOGO = 'assets/icons/logo.png'
+# tools/build.py puts the images under images/
+LOGO = 'images/logo.png'
 PACK_REPO_URL = 'https://github.com/andras-tim/mc-dras-modpack'
 # the header's version links
 MINECRAFT_URL = 'https://minecraft.wiki/w/Java_Edition_{}'
@@ -76,7 +77,7 @@ PART_VALUE = re.compile(r'@@(\??)([a-z-]+)@@')
 
 
 def expand_parts(page):
-    """Replace each `<x-NAME attr="value"></x-NAME>` with docs/parts/NAME.html, its `@@attr@@` filled in.
+    """Replace each `<x-NAME attr="value"></x-NAME>` with www/parts/NAME.html, its `@@attr@@` filled in.
 
     A line with an empty or unset `@@attr@@` is left out, so one part covers e.g. a step with and without a QR code.
     `@@?attr@@` prints nothing, it only keeps its line on a set attribute. A part's line holding another part's tag is
@@ -85,7 +86,7 @@ def expand_parts(page):
     """
     def expand(match):
         attrs = dict(PART_ATTR.findall(match.group(2)))
-        with open(os.path.join('docs', 'parts', match.group(1) + '.html'), encoding='utf-8') as f:
+        with open(os.path.join('www', 'parts', match.group(1) + '.html'), encoding='utf-8') as f:
             # a tag over several lines is one line here
             text = PART_TAG.sub(lambda m: re.sub(r'\s*\n\s*', ' ', m.group(0)), f.read())
         lines = []
@@ -105,53 +106,40 @@ def expand_parts(page):
             return page
 
 
-def phone_qr():
-    """tools/phone-qr.py, whose file name cannot be imported directly: the profile link and its values."""
-    spec = importlib.util.spec_from_file_location('phone_qr', 'tools/phone-qr.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def qr_svg(text):
     return subprocess.run(['qrencode', '-t', 'SVG', '--inline', '--svg-path', '-l', 'L', '-m', '1', '-o', '-', text],
                           check=True, capture_output=True, text=True).stdout
 
 
-def publish_pack(output, tag):
-    """The files of the release tag under pack/: the launchers get what is released, never main."""
-    index = tomllib.loads(subprocess.run(['git', 'show', f'{tag}:index.toml'], check=True, capture_output=True,
-                                         text=True).stdout)
-    paths = ['pack.toml', 'index.toml'] + [item['file'] for item in index['files']]
-    archive = subprocess.run(['git', 'archive', tag, '--', *paths], check=True, capture_output=True).stdout
-    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
-        tar.extractall(os.path.join(output, 'pack'), filter='data')
+def build_release(output, ref, base_url):
+    """tools/build.py of a release into output, run on that tag's files (`.`: this checkout); its launcher values."""
+    command = [sys.executable, '-I', 'tools/build.py', '-o', os.path.abspath(output), '--base-url', base_url, '--json']
+    if ref == '.':
+        return json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout)
+    with tempfile.TemporaryDirectory() as tree:
+        archive = subprocess.run(['git', 'archive', ref], check=True, capture_output=True).stdout
+        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            tar.extractall(tree, filter='data')
+        return json.loads(subprocess.run(command, cwd=tree, check=True, capture_output=True, text=True).stdout)
 
 
-def publish_assets(output):
-    """The pages' shared files under assets/: the styles, the script, and under icons/ the logo and the app icons."""
-    icons = os.path.join(output, 'assets', 'icons')
-    shutil.copytree('docs/icons', icons, dirs_exist_ok=True)
-    # one logo for the pages and the Amethyst profile; the Prism zip carries its own copy, the server takes it from
-    # the release tag
-    shutil.copy('branding/profile-icon.png', os.path.join(output, LOGO))
+def built_releases():
+    """The release tags that have tools/build.py (the earlier ones had one pack, served from the repo)."""
+    tags = subprocess.run(['gh', 'release', 'list', '--json', 'tagName', '-q', '.[].tagName', '--limit', '1000'],
+                          check=True, capture_output=True, text=True).stdout.split()
+    return [tag for tag in tags
+            if subprocess.run(['git', 'cat-file', '-e', f'{tag}:tools/build.py'], capture_output=True).returncode == 0]
+
+
+def publish_www(output):
+    """The pages' shared files at the root: the styles and the script."""
     for name in ('site.css', 'cards.css', 'site.js'):
-        shutil.copy(os.path.join('docs', name), os.path.join(output, 'assets'))
+        shutil.copy(os.path.join('www', name), output)
 
 
-def publish_profiles(output):
-    """The launcher profiles' own files under profiles/<launcher>/: not game files, so they come with the site's
-    commit, and a manual run from main publishes them before a release."""
-    amethyst = os.path.join(output, os.path.dirname(AMETHYST_PROFILE))
-    os.makedirs(amethyst, exist_ok=True)
-    shutil.copy('mc-dras-controls.json', amethyst)
-    os.makedirs(os.path.dirname(os.path.join(output, PRISM_ZIP)), exist_ok=True)
-    subprocess.run([sys.executable, '-I', 'tools/prism-profile.py', '-o', os.path.join(output, PRISM_ZIP)], check=True)
-
-
-MODS_TOML = 'docs/mods.toml'
-CONTROLS_TOML = 'docs/controls.toml'
-SPRITE = 'assets/icons/mods.webp'
+MODS_TOML = 'www/mods.toml'
+CONTROLS_TOML = 'www/controls.toml'
+SPRITE = 'images/mods.webp'
 SPRITE_CELL = 64
 SPRITE_COLUMNS = 8
 # a Minecraft version in a jar's name, not the mod's: 1.16 - 1.21, also as mc1.20.1
@@ -270,7 +258,7 @@ def mod_version(filename):
 
 
 def load_mods(output):
-    """The mods of the released pack with their entries of docs/mods.toml, and the page's layout of them.
+    """The mods of the released pack with their entries of www/mods.toml, and the page's layout of them.
 
     The build fails on a released mod without an entry, a reference to an unknown mod and a released mod the page
     does not show anywhere. A reference to a mod of the file that the release lacks is dropped.
@@ -278,10 +266,12 @@ def load_mods(output):
     with open(MODS_TOML, 'rb') as f:
         info = tomllib.load(f)
     released = {}
-    mods_dir = os.path.join(output, 'pack', 'mods')
-    for name in sorted(os.listdir(mods_dir)):
-        with open(os.path.join(mods_dir, name), 'rb') as f:
-            released[name.removesuffix('.pw.toml')] = tomllib.load(f)
+    # every platform's mods: a mod one platform's layer adds is in the pack too
+    for platform in sorted(os.listdir(os.path.join(output, 'pack'))):
+        mods_dir = os.path.join(output, 'pack', platform, 'mods')
+        for name in sorted(os.listdir(mods_dir)) if os.path.isdir(mods_dir) else []:
+            with open(os.path.join(mods_dir, name), 'rb') as f:
+                released[name.removesuffix('.pw.toml')] = tomllib.load(f)
     missing = sorted(set(released) - set(info['mods']))
     if missing:
         sys.exit(f'{MODS_TOML}: no entry for ' + ', '.join(missing))
@@ -326,7 +316,7 @@ def trimmed(data, size):
 
 
 def build_sprite(mods, output):
-    """assets/icons/mods.webp: every mod's icon in one image, 64 px cells; returns the CSS of a cell per mod key.
+    """images/mods.webp: every mod's icon in one image, 64 px cells; returns the CSS of a cell per mod key.
 
     The site crops a cell with background-position in percents, so one image serves every displayed size.
     """
@@ -364,7 +354,7 @@ def key_caps(keys):
 
 
 def mods_page(mods, activities, background, cells, controls):
-    """The cards of docs/contents.html."""
+    """The cards of www/contents.html."""
     icon = lambda key, extra='': f'<i class="ic{extra}" style="{cells[key]}"></i>'
     ext = lambda m: (f'<a class="ext" href="{esc(m["url"])}" target="_blank" rel="noopener" '
                      f'aria-label="{esc(m["name"])} oldala">{SVG_EXT}</a>'
@@ -440,7 +430,7 @@ def material_icon(name):
 
 
 def controls_page(mods, cells, controls):
-    """The panels of docs/control.html: keyboard, gamepad and touch."""
+    """The panels of www/control.html: keyboard, gamepad and touch."""
     icon = lambda key: f'<i class="ic" style="{cells[key]}"></i>'
     backdrop = lambda keys: ''.join(icon(k) for k in keys if k in cells)
     profile_icon = f'<img src="../{LOGO}" alt="">'
@@ -533,13 +523,13 @@ def build_pages(output, header, footer):
                     'GAMEPAD_BACKDROP': gamepad_backdrop, 'TOUCH': touch},
     }
     for name, values in pages.items():
-        with open(os.path.join('docs', name + '.html'), encoding='utf-8') as f:
+        with open(os.path.join('www', name + '.html'), encoding='utf-8') as f:
             page = f.read()
         for key, value in values.items():
             page = page.replace('@@' + key + '@@', value)
         unknown = sorted(set(re.findall(r'@@TB:([^@]+)@@', page)) - set(buttons))
         if unknown:
-            sys.exit(f'docs/{name}.html: no touch button labelled ' + ', '.join(unknown))
+            sys.exit(f'www/{name}.html: no touch button labelled ' + ', '.join(unknown))
         page = re.sub(r'@@TB:([^@]+)@@', lambda m: buttons[m.group(1)].replace('class="tb"', 'class="tb in"'), page)
         os.makedirs(os.path.join(output, name), exist_ok=True)
         with open(os.path.join(output, name, 'index.html'), 'w', encoding='utf-8') as f:
@@ -549,21 +539,23 @@ def build_pages(output, header, footer):
 def main():
     output, tag = sys.argv[1:3]
     os.makedirs(output, exist_ok=True)
-    publish_pack(output, tag)
-    publish_assets(output)
-    with open(os.path.join(output, 'pack', 'pack.toml'), 'rb') as f:
-        header = masthead(tomllib.load(f), tag)
+    launchers = build_release(output, tag, SITE_URL)
+    if tag != '.':
+        for release in built_releases():
+            build_release(os.path.join(output, 'v', release), release, f'{SITE_URL}v/{release}/')
+    publish_www(output)
+    with open(os.path.join(output, 'pack', 'server', 'pack.toml'), 'rb') as f:
+        pack = tomllib.load(f)
+    # a check of this checkout links the release it would become
+    header = masthead(pack, tag if tag != '.' else pack['version'])
     footer = updated()
     build_pages(output, header, footer)
-    publish_profiles(output)
 
-    profile = phone_qr()
-    profile_link = profile.import_link()
-    prism_zip_url = SITE_URL + PRISM_ZIP
+    android, pc = launchers['android'], launchers['pc']
     values = {
         # a launcher's name in the text, with its icon
-        'AMETHYST': '<b class="app"><img src="../assets/icons/launcher-amethyst.webp" alt="">Amethyst::Dras</b>',
-        'PRISM': '<b class="app"><img src="../assets/icons/launcher-prism.svg" alt="">Prism Launcher</b>',
+        'AMETHYST': '<b class="app"><img src="../images/launcher-amethyst.webp" alt="">Amethyst::Dras</b>',
+        'PRISM': '<b class="app"><img src="../images/launcher-prism.svg" alt="">Prism Launcher</b>',
         'APP_RELEASE_URL': APP_RELEASE_URL,
         'APP_RELEASE_QR': qr_svg(APP_RELEASE_URL),
         'APP_REPO_URL': APP_REPO_URL,
@@ -571,17 +563,17 @@ def main():
         'OBTAINIUM_APK_QR': qr_svg(OBTAINIUM_APK_URL),
         'OBTAINIUM_LINK': obtainium_link(),
         'OBTAINIUM_QR': qr_svg(obtainium_link()),
-        'PROFILE_LINK': profile_link.replace('&', '&amp;'),
-        'PROFILE_QR': qr_svg(profile_link),
+        'PROFILE_LINK': android['link'].replace('&', '&amp;'),
+        'PROFILE_QR': qr_svg(android['link']),
         # the values a profile set up by hand needs, the same as in the link
-        'PROFILE_PACK_URL': profile.RELEASED + 'pack.toml',
-        'PROFILE_RAM_MB': str(profile.PROFILE_RAM_MB),
-        'PRISM_ZIP_URL': prism_zip_url,
-        'PRISM_LINK': 'prismlauncher://import?url=' + urllib.parse.quote(prism_zip_url, safe=''),
+        'PROFILE_PACK_URL': android['pack_url'],
+        'PROFILE_RAM_MB': str(android['ram_mb']),
+        'PRISM_ZIP_URL': pc['zip_url'],
+        'PRISM_LINK': 'prismlauncher://import?url=' + urllib.parse.quote(pc['zip_url'], safe=''),
         'HEADER': header('install/', '../'),
         'UPDATED': footer,
     }
-    with open('docs/install.html', encoding='utf-8') as f:
+    with open('www/install.html', encoding='utf-8') as f:
         page = expand_parts(f.read())
     for name, value in values.items():
         page = page.replace('@@' + name + '@@', value)

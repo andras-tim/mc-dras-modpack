@@ -1,0 +1,6 @@
+hash-format = "sha256"
+
+[[files]]
+file = "options.txt"
+hash = "dbdab1ee28360edfa89b7d1c2f2c3f4a71118d70f1ce47906e32edbc75a3b729"
+preserve = true
