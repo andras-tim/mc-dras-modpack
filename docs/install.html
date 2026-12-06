@@ -126,7 +126,8 @@
   <div class="panel" id="panel-amethyst">
   <div class="info">Az @@AMETHYST@@ az <a href="https://github.com/AngelAuraMC/Amethyst-Android">Amethyst</a> launcher
     kiegészített változata: automatikusan frissíti a <a href="https://packwiz.infra.link/">packwiz</a> modcsomagokat, és
-    linkről egy koppintással felvesz egy profilt, amire az eredeti még nem képes. A <a href="@@APP_REPO_URL@@">forráskódja</a> nyilvános.</div>
+    linkről egy koppintással felvesz egy profilt. Amiben még jobb az eredetinél: a telefon billentyűzete PC-billentyűzetként
+    működik, és a kontrollert beállítás nélkül felismeri. A <a href="@@APP_REPO_URL@@">forráskódja</a> nyilvános.</div>
   <p class="note">Automatikusan frissüljön a launcher?</p>
   <div class="cards" role="radiogroup">
     <label class="card"><input type="radio" name="mode" id="mode-obtainium" data-key="obtainium"
@@ -158,7 +159,7 @@
   <div class="panel" id="panel-apk">
   <x-step-download step="install" title="Amethyst::Dras telepítése" label="Amethyst::Dras kiadás megnyitása"
       url="@@APP_RELEASE_URL@@" qr="@@APP_RELEASE_QR@@" android="yes"
-      do="A kiadás oldalán, az <b>Assets</b> alatt koppints az <b>amethyst-dras-….apk</b> fájlra, nyisd meg a letöltött fájlt, és telepítsd."
+      do="A kiadás oldalán, az <b>Assets</b> alatt koppints az <b>amethyst-dras-<i>verzió</i>.apk</b> fájlra (az <b>amethyst-dras-debug-…</b> a tesztverzió, azt hagyd ki), nyisd meg a letöltött fájlt, és telepítsd."
       after="Mindig a legfrissebb kiadás oldala nyílik meg: frissíteni ugyanígy lehet."></x-step-download>
   </div>
 
@@ -171,18 +172,18 @@
 
   <x-step-link step="profile" title="MC dras.hu profil hozzáadása" label="Profil hozzáadása" href="@@PROFILE_LINK@@"
       qr="@@PROFILE_QR@@" do="Az alkalmazás megmutatja, mit állít be; erősítsd meg a <b>Mentés</b> gombbal."
-      manual="A <b>Play</b> gomb feletti profilválasztóban: <b>+ Új profil létrehozása</b> › <b>Packwiz profil létrehozása (URL)</b>"
+      manual="Az <b>Indítás</b> gomb feletti profilválasztóban: <b>+ Új profil létrehozása</b> › <b>Packwiz profil létrehozása (URL)</b>"
       manual-url="@@PROFILE_PACK_URL@@"
       more="Erősítsd meg a <b>Mentés</b> gombbal, majd a profil szerkesztésében állítsd be: <b>Memória (MB)</b>: @@PROFILE_RAM_MB@@."></x-step-link>
 
   <section data-step="first-start">
     <h2 class="step"><a class="num" href="#"></a>Első indítás</h2>
-    <p class="note">Az első indításkor a játék több lépésben tölti le, amire szüksége van, ezért a <b>Play</b> gombot
+    <p class="note">Az első indításkor a játék több lépésben tölti le, amire szüksége van, ezért az <b>Indítás</b> gombot
       többször is meg kell nyomni.</p>
     <ol class="note">
-      <li>Koppints a <b>Play</b> gombra: letölti a modokat (<span class="nowrap">~220 MiB</span>), majd magától elindul a <b>Forge</b>
+      <li>Koppints az <b>Indítás</b> gombra: letölti a modokat (<span class="nowrap">~220 MiB</span>), majd magától elindul a <b>Forge</b>
         telepítője, és üzenet nélkül bezárul. Ez normális.</li>
-      <li>Indítsd el újra a <b>Play</b> gombbal: most magát a <b>Minecraftot</b> tölti le (<span class="nowrap">~710 MiB</span>), utána pedig
+      <li>Koppints újra az <b>Indítás</b> gombra: most magát a <b>Minecraftot</b> tölti le (<span class="nowrap">~710 MiB</span>), utána pedig
         elindul a játék.</li>
       <li>Később minden indításnál csak a változások jönnek le.</li>
     </ol>
@@ -198,7 +199,7 @@
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5"/></svg>Frissítések</h2>
     <p class="note">Honnan tudod, hogy frissíteni kell, és mit teszel ilyenkor?</p>
     <ul class="ul">
-      <li><b>Modok és Minecraft</b><span>Maguktól frissülnek: minden <b>Play</b> előtt csak a változások jönnek le.
+      <li><b>Modok és Minecraft</b><span>Maguktól frissülnek: minden <b>Indítás</b> előtt csak a változások jönnek le.
         Nincs teendőd.</span></li>
       <li class="upd-obtainium"><b>Amethyst::Dras</b><span>Az <b>Obtainium</b> a háttérben figyeli és telepíti az új
         verziót. Ha mégis frissítést jelez, nyisd meg, és koppints a <b>Frissítés</b> gombra.</span></li>

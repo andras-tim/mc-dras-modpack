@@ -24,8 +24,9 @@ RELEASED = 'https://mc.dras.hu/pack/'
 RELEASED_PROFILE = 'https://mc.dras.hu/profiles/amethyst/'
 RELEASED_LOGO = 'https://mc.dras.hu/assets/icons/logo.png'
 PROFILE_NAME = 'MC dras.hu'
-# Java heap of the profile: enough for the pack, safe on the 8 GB phones (tested with 4 GB)
-PROFILE_RAM_MB = 4096
+# Java heap of the profile: with 4 GB the game crashed in the GPU driver after 13-21 minutes on an 8 GB phone, with
+# 3 GB it played without a crash (2026-12-06)
+PROFILE_RAM_MB = 3072
 
 
 def latest_apk():
