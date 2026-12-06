@@ -29,6 +29,14 @@ jobs:
         if: ${{ !startsWith(github.ref_name, 'test/') }}
         run: python3 -I tools/servers-dat.py && git diff --exit-code servers.dat
 
+      # the mod icons and the Material icons tools/site.py downloaded before; a new key per run saves the new ones,
+      # the newest earlier cache is restored
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/mc-dras/site
+          key: site-icons-${{ github.run_id }}
+          restore-keys: site-icons-
+
       # qrencode: the QR codes; Pillow: the mod icons in one image
       - name: Install qrencode and Pillow
         run: sudo apt-get update && sudo apt-get install -y qrencode python3-pil

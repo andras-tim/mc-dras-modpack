@@ -10,6 +10,7 @@ CI publishes it on GitHub Pages when a release is published. Needs `qrencode`, P
 Usage (from the pack root): python3 -I tools/site.py <output dir> <release tag of the pack>
 """
 import datetime
+import hashlib
 import html
 import importlib.util
 import io
@@ -20,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import tomllib
 import urllib.parse
 import urllib.request
@@ -189,9 +191,32 @@ SVG_GAMEPAD = ('<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d=
 SVG_CHEVRON = '<svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
 
 
+# The downloaded icons, by URL: a mod's icon URL changes with its picture, so a cached copy stays valid. CI keeps the
+# dir between runs (.github/workflows/site.yml); delete it to fetch everything again
+CACHE_DIR = os.environ.get('MC_DRAS_SITE_CACHE', os.path.expanduser('~/.cache/mc-dras/site'))
+
+
 def fetch(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': USER_AGENT}), timeout=30) as r:
-        return r.read()
+    path = os.path.join(CACHE_DIR, hashlib.sha256(url.encode()).hexdigest())
+    if os.path.exists(path):
+        with open(path, 'rb') as f:
+            return f.read()
+    # the mod hosts' CDNs time out now and then
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': USER_AGENT}),
+                                        timeout=30) as r:
+                data = r.read()
+            break
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(5)
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    with open(path + '.part', 'wb') as f:
+        f.write(data)
+    os.replace(path + '.part', path)
+    return data
 
 
 def masthead(pack, tag):
