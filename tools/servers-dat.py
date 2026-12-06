@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Write servers.dat, the multiplayer server list of a new install, as Minecraft's uncompressed NBT.
+"""Write servers.dat, the multiplayer server list (every pack update replaces it), as Minecraft's uncompressed NBT.
 
 Usage (from the pack root): python3 -I tools/servers-dat.py, then tools/packwiz refresh
 """
 import struct
 
 SERVER_NAME = 'MC dras.hu'
-SERVER_ADDRESS = 'mc-srv.dras.hu'
+SERVER_ADDRESS = 'mc-srv.dras.hu:40287'
 TAG_END, TAG_STRING, TAG_LIST, TAG_COMPOUND = 0, 8, 9, 10
 
 

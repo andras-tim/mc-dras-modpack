@@ -447,5 +447,4 @@ preserve = true
 
 [[files]]
 file = "servers.dat"
-hash = "f01595169961ac84b689b046be109ef642cfecc4557fe27d43137c9a9f191b6f"
-preserve = true
+hash = "7c39a108d85ef4776614952df05446daa7c61a06ea26e33cf4de8f8edb9e7600"

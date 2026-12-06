@@ -95,7 +95,7 @@ Only the changed keys are in `config/`; everything else is each mod's default.
 | `clientsort-server.json` | the server checks every sort and turns sorting off for a container that comes out different; no sorting in the Create and Immersive Engineering toolboxes (`preserve`) | the toolboxes lost or duplicated items with sorting mods; the check is off by default since ClientSort 2.1.5 |
 | `controllable/radial_menu_items.json` | chat, Curios, Statboard, advancements, Controllable settings (`preserve`) | screenshot and fullscreen are no use on a phone |
 | `options.txt` | view and simulation distance 6, fast graphics, minimal particles, 60 FPS limit; key bindings below | defaults of a new install; the `version:` line keeps Minecraft from dropping the file as broken |
-| `servers.dat` | the server in the multiplayer list of a new install (`preserve`), written by `tools/servers-dat.py` |
+| `servers.dat` | the server in the multiplayer list, written by `tools/servers-dat.py`; not `preserve`, so a change of the address reaches every install; a player's own entries are lost when it is replaced |
 | `paxi/datapacks/mc-dras-fixes/` | disables Ad Astra's 7 Create crushing recipes that collide with `create_ad_astra_compat` and `cp_tweaks` | one recipe per ore |
 
 Key bindings of a new install: every mod keeps its own defaults, as in large packs, except where two bindings share a
